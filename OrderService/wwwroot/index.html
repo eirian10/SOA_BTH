@@ -1,297 +1,633 @@
 ﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <title>Test Hệ Thống SOA - Full 4 Services</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BTH 6 - Hệ Thống Bán Hàng SOA</title>
     <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            max-width: 950px;
-            margin: 20px auto;
-            padding: 0 15px;
+            margin: 0;
             background: #f4f6f9;
+            color: #222;
+        }
+
+        header {
+            background: #1e293b;
+            color: #fff;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            header h1 {
+                margin: 0;
+                font-size: 20px;
+            }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-ok {
+            background: #16a34a;
+            color: #fff;
+        }
+
+        .badge-warn {
+            background: #f59e0b;
+            color: #fff;
+        }
+
+        .badge-pending {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .container {
+            max-width: 1220px;
+            margin: 20px auto;
+            padding: 0 16px;
+            display: grid;
+            gap: 20px;
         }
 
         .card {
-            background: white;
-            padding: 15px 20px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
         }
 
-        h2 {
-            margin-top: 0;
-            color: #1e3a8a;
-            font-size: 18px;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 8px;
+            .card h2 {
+                margin-top: 0;
+                font-size: 17px;
+                color: #0f172a;
+                border-bottom: 1px solid #e2e8f0;
+                padding-bottom: 10px;
+            }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
         }
 
-        input, select, button {
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 860px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        input {
             padding: 8px 12px;
-            margin: 5px 5px 5px 0;
-            border-radius: 4px;
-            border: 1px solid #ccc;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
         }
 
         button {
-            background: #2563eb;
-            color: white;
+            padding: 7px 12px;
             border: none;
+            border-radius: 6px;
             cursor: pointer;
-            font-weight: bold;
+            font-weight: 600;
+            font-size: 13px;
         }
 
-            button:hover {
+        .btn-primary {
+            background: #2563eb;
+            color: #fff;
+        }
+
+            .btn-primary:hover {
                 background: #1d4ed8;
             }
 
-            button.del {
-                background: #dc2626;
+        .btn-success {
+            background: #16a34a;
+            color: #fff;
+        }
+
+            .btn-success:hover {
+                background: #15803d;
             }
 
-            button.rep {
-                background: #059669;
-            }
+        .btn-warning {
+            background: #d97706;
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: #fff;
+        }
+
+        .btn-outline {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 10px;
+            margin-top: 12px;
+            font-size: 13.5px;
         }
 
         th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
+            border: 1px solid #e2e8f0;
+            padding: 8px 10px;
             text-align: left;
         }
 
         th {
-            background: #f1f5f9;
+            background: #f8fafc;
         }
 
-        .status-ok {
-            color: green;
-            font-weight: bold;
+        .right {
+            text-align: right;
         }
 
-        .status-err {
-            color: red;
-            font-weight: bold;
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #0f172a;
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 8px;
+            display: none;
+            z-index: 999;
+            max-width: 400px;
         }
+
+        .summary-box {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 16px;
+            flex: 1;
+            min-width: 150px;
+        }
+
+            .stat small {
+                color: #64748b;
+                display: block;
+            }
+
+            .stat strong {
+                font-size: 18px;
+                color: #0f172a;
+            }
+
+        .detail-box {
+            margin-top: 14px;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 14px;
+            border-radius: 8px;
+            display: none;
+        }
+
+            .detail-box pre {
+                margin: 8px 0 0;
+                font-size: 13px;
+                overflow-x: auto;
+            }
     </style>
 </head>
 <body>
+    <header>
+        <h1>Hệ Thống Bán Hàng SOA - Bài Thực Hành 6</h1>
+        <div id="authStatus" class="badge badge-warn">Chưa đăng nhập</div>
+    </header>
 
-    <div class="card">
-        <h2>1. Đăng nhập lấy Token (AuthService - Port 5000)</h2>
-        <input type="text" id="username" value="admin" placeholder="Username">
-        <input type="password" id="password" value="123456" placeholder="Password">
-        <button onclick="login()">Đăng nhập</button>
-        <p id="authStatus" class="status-err">Chưa đăng nhập</p>
-    </div>
-
-    <div class="card">
-        <h2>2. Danh sách Sản phẩm trong kho (ProductService - Port 5001)</h2>
-        <button onclick="loadProducts()">Tải lại kho hàng</button>
-        <table>
-            <thead><tr><th>ID</th><th>Tên sản phẩm</th><th>Giá</th><th>Tồn kho</th></tr></thead>
-            <tbody id="productTable"></tbody>
-        </table>
-    </div>
-
-    <div class="card">
-        <h2>3. Quản lý Đơn Hàng (OrderService - Port 5002)</h2>
-        <input type="text" id="cusName" placeholder="Tên khách hàng" value="Nguyễn Thị Như">
-        <input type="email" id="cusEmail" placeholder="Email" value="nhu@gmail.com"><br>
-        <input type="number" id="prodId" placeholder="ID Sản phẩm" value="1">
-        <input type="number" id="qty" placeholder="Số lượng mua" value="2">
-        <button onclick="createOrder()">Tạo Đơn Hàng</button>
-        <p id="orderMsg"></p>
-        <table>
-            <thead><tr><th>ID</th><th>Khách hàng</th><th>Chi tiết</th><th>Tổng tiền</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
-            <tbody id="orderTable"></tbody>
-        </table>
-    </div>
-
-    <div class="card">
-        <h2>4. Dịch Vụ Báo Cáo Doanh Thu & Lợi Nhuận (ReportService - Port 5003)</h2>
-        <div>
-            <b>Tạo báo cáo Đơn hàng:</b>
-            <input type="number" id="repOrderId" placeholder="Nhập ID Đơn hàng" value="1">
-            <button class="rep" onclick="createOrderReport()">Tạo Báo Cáo Đơn</button>
+    <div class="container">
+        <!-- BƯỚC 0: ĐĂNG NHẬP -->
+        <div class="card">
+            <h2>0. Đăng nhập (AuthService - :5000)</h2>
+            <div class="row">
+                <input id="username" value="admin" placeholder="Username" />
+                <input id="password" type="password" value="123456" placeholder="Password" />
+                <button class="btn-primary" onclick="login()">Đăng nhập</button>
+                <button class="btn-outline" onclick="logout()">Đăng xuất</button>
+                <small style="color:#64748b;">(Mặc định: <b>admin</b> / <b>123456</b>)</small>
+            </div>
         </div>
-        <table>
-            <thead><tr><th>ID Báo cáo</th><th>ID Đơn hàng</th><th>Doanh thu</th><th>Chi phí (70%)</th><th>Lợi nhuận</th><th>Xóa</th></tr></thead>
-            <tbody id="orderReportTable"></tbody>
-        </table>
 
-        <div style="margin-top: 15px;">
-            <b>Tạo báo cáo Sản phẩm:</b>
-            <input type="number" id="repProdId" placeholder="Nhập ID Sản phẩm" value="1">
-            <button class="rep" onclick="createProductReport()">Tạo Báo Cáo Sản Phẩm</button>
+        <!-- BƯỚC 1 & 2: SẢN PHẨM & GIỎ HÀNG -->
+        <div class="grid-2">
+            <div class="card">
+                <h2>1. Chọn sản phẩm (GET :5001/products)</h2>
+                <button class="btn-outline" onclick="loadProducts()">Tải lại sản phẩm</button>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Sản phẩm</th>
+                            <th class="right">Giá (VNĐ)</th>
+                            <th class="right">Kho</th>
+                            <th>Mua</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTable"></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>2. Đặt hàng & Trừ kho (POST :5002/orders → PUT :5001/products/id)</h2>
+                <div class="row" style="margin-bottom:10px;">
+                    <input id="custName" placeholder="Tên khách hàng" value="Nguyễn Văn A" style="flex:1;" />
+                    <input id="custEmail" placeholder="Email khách hàng" value="khachhang@gmail.com" style="flex:1;" />
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th class="right">SL</th>
+                            <th class="right">Thành tiền</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="cartTable"></tbody>
+                </table>
+                <div class="row" style="justify-content:space-between; margin-top:14px;">
+                    <strong>Tổng cộng: <span id="cartTotal">0</span> đ</strong>
+                    <button class="btn-success" onclick="createOrder()">Đặt hàng</button>
+                </div>
+            </div>
         </div>
-        <table>
-            <thead><tr><th>ID Báo cáo</th><th>ID Sản phẩm</th><th>Đã bán</th><th>Doanh thu</th><th>Chi phí</th><th>Lợi nhuận</th><th>Xóa</th></tr></thead>
-            <tbody id="productReportTable"></tbody>
-        </table>
+
+        <!-- BƯỚC 3 & 4: THANH TOÁN, VẬN CHUYỂN & TẠO BÁO CÁO -->
+        <div class="card">
+            <h2>3 & 4. Thanh toán/Vận chuyển (PUT :5002/orders/id) & Tạo báo cáo (POST :5003/reports/...)</h2>
+            <div class="row">
+                <button class="btn-outline" onclick="loadOrders()">Tải danh sách đơn hàng</button>
+                <label style="font-size:13px; color:#475569;">
+                    Tỷ lệ giá vốn (CostRate):
+                    <input id="costRate" type="number" step="0.05" min="0.1" max="0.95" value="0.7" style="width:75px;" />
+                </label>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mã ĐH</th>
+                        <th>Khách hàng</th>
+                        <th>Sản phẩm trong đơn</th>
+                        <th class="right">Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="orderTable"></tbody>
+            </table>
+        </div>
+
+        <!-- BƯỚC 5: THỐNG KÊ BÁN HÀNG -->
+        <div class="card">
+            <h2>5. Thống kê bán hàng (ReportService - :5003)</h2>
+            <div class="row" style="margin-bottom:12px;">
+                <button class="btn-primary" onclick="loadReports()">Tải thống kê báo cáo</button>
+            </div>
+
+            <div class="summary-box">
+                <div class="stat"><small>Tổng doanh thu</small><strong id="sumRevenue">0 đ</strong></div>
+                <div class="stat"><small>Tổng chi phí (giá vốn)</small><strong id="sumCost">0 đ</strong></div>
+                <div class="stat"><small>Tổng lợi nhuận</small><strong id="sumProfit">0 đ</strong></div>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <h3 style="font-size:14.5px; margin-bottom:6px;">Báo cáo đơn hàng (GET /reports/orders)</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Order ID</th>
+                                <th class="right">Doanh thu</th>
+                                <th class="right">Lợi nhuận</th>
+                                <th>Chi tiết</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orderReportTable"></tbody>
+                    </table>
+                </div>
+
+                <div>
+                    <h3 style="font-size:14.5px; margin-bottom:6px;">Báo cáo sản phẩm (GET /reports/products)</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Prod ID</th>
+                                <th class="right">Đã bán</th>
+                                <th class="right">Lợi nhuận</th>
+                                <th>Chi tiết</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productReportTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- KHUNG HIỂN THỊ CHI TIẾT GET /reports/orders/{id} & GET /reports/products/{id} -->
+            <div id="detailBox" class="detail-box">
+                <div class="row" style="justify-content:space-between;">
+                    <strong id="detailTitle">Chi tiết báo cáo</strong>
+                    <button class="btn-outline" onclick="document.getElementById('detailBox').style.display='none'">Đóng</button>
+                </div>
+                <pre id="detailContent"></pre>
+            </div>
+        </div>
     </div>
+
+    <div id="toast" class="toast"></div>
 
     <script>
-        let jwtToken = "";
+        const API = {
+            auth: 'http://localhost:5000',
+            product: 'http://localhost:5001',
+            order: 'http://localhost:5002',
+            report: 'http://localhost:5003'
+        };
+
+        let token = localStorage.getItem('soa_token') || '';
+        let products = [];
+        let cart = [];
+
+        const fmt = n => Number(n || 0).toLocaleString('vi-VN');
+
+        function notify(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.style.display = 'block';
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => t.style.display = 'none', 3500);
+        }
+
+        function authHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+            };
+        }
+
+        function updateAuthUI() {
+            const el = document.getElementById('authStatus');
+            el.className = token ? 'badge badge-ok' : 'badge badge-warn';
+            el.innerText = token ? 'Đã đăng nhập (JWT OK)' : 'Chưa đăng nhập';
+        }
 
         async function login() {
-            const u = document.getElementById("username").value;
-            const p = btoa(document.getElementById("password").value);
-            const res = await fetch("http://localhost:5000/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ userName: u, password: p })
-            });
-            const data = await res.json();
-            if (res.ok) {
-                jwtToken = data.token;
-                document.getElementById("authStatus").innerText = "Đã đăng nhập! Token sẵn sàng.";
-                document.getElementById("authStatus").className = "status-ok";
-                loadProducts();
-                loadOrders();
-                loadReports();
-            } else {
-                alert(data.message || "Lỗi đăng nhập");
+            const userName = document.getElementById('username').value.trim();
+            const password = btoa(document.getElementById('password').value);
+            try {
+                const res = await fetch(`${API.auth}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userName, password })
+                });
+                const data = await res.json();
+                if (!res.ok) return notify(data.message || 'Đăng nhập thất bại');
+                token = data.token;
+                localStorage.setItem('soa_token', token);
+                updateAuthUI();
+                notify('Đăng nhập thành công!');
+                await Promise.all([loadProducts(), loadOrders(), loadReports()]);
+            } catch {
+                notify('Không kết nối được AuthService (:5000)');
             }
+        }
+
+        function logout() {
+            token = '';
+            localStorage.removeItem('soa_token');
+            updateAuthUI();
+            notify('Đã đăng xuất');
         }
 
         async function loadProducts() {
-            const res = await fetch("http://localhost:5001/products");
-            const list = await res.json();
-            document.getElementById("productTable").innerHTML = list.map(p =>
-                `<tr><td>${p.id}</td><td>${p.name}</td><td>${p.price.toLocaleString()}đ</td><td><b>${p.quantity}</b></td></tr>`
-            ).join("");
+            try {
+                const res = await fetch(`${API.product}/products`);
+                products = await res.json();
+                document.getElementById('productTable').innerHTML = products.map(p => `
+              <tr>
+                <td>${p.id}</td>
+                <td><b>${p.name}</b><br><small style="color:#64748b">${p.description || ''}</small></td>
+                <td class="right">${fmt(p.price)}</td>
+                <td class="right"><b>${p.quantity}</b></td>
+                <td>
+                  <input id="qty-${p.id}" type="number" min="1" max="${p.quantity}" value="1" style="width:58px;" />
+                  <button class="btn-primary" onclick="addToCart(${p.id})" ${p.quantity <= 0 ? 'disabled' : ''}>+ Giỏ</button>
+                </td>
+              </tr>
+            `).join('');
+            } catch {
+                notify('Không kết nối được ProductService (:5001)');
+            }
+        }
+
+        function addToCart(productId) {
+            const p = products.find(x => x.id === productId);
+            const qty = parseInt(document.getElementById(`qty-${productId}`).value, 10) || 1;
+            if (!p || qty <= 0) return;
+
+            const existing = cart.find(x => x.productId === productId);
+            if ((existing ? existing.quantity : 0) + qty > p.quantity)
+                return notify(`Chỉ còn ${p.quantity} sản phẩm trong kho!`);
+
+            if (existing) existing.quantity += qty;
+            else cart.push({ productId: p.id, name: p.name, price: p.price, quantity: qty });
+            renderCart();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(x => x.productId !== productId);
+            renderCart();
+        }
+
+        function renderCart() {
+            let sum = 0;
+            document.getElementById('cartTable').innerHTML = cart.map(c => {
+                const line = c.price * c.quantity;
+                sum += line;
+                return `
+              <tr>
+                <td>${c.name}</td>
+                <td class="right">${c.quantity}</td>
+                <td class="right">${fmt(line)}</td>
+                <td><button class="btn-danger" onclick="removeFromCart(${c.productId})">Xóa</button></td>
+              </tr>`;
+            }).join('');
+            document.getElementById('cartTotal').innerText = fmt(sum);
         }
 
         async function createOrder() {
-            const payload = {
-                customerName: document.getElementById("cusName").value,
-                customerEmail: document.getElementById("cusEmail").value,
-                items: [{
-                    productId: parseInt(document.getElementById("prodId").value),
-                    quantity: parseInt(document.getElementById("qty").value)
-                }]
-            };
-            const res = await fetch("http://localhost:5002/orders", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "Authorization": "Bearer " + jwtToken },
-                body: JSON.stringify(payload)
+            if (!token) return notify('Vui lòng đăng nhập trước!');
+            if (!cart.length) return notify('Giỏ hàng đang trống!');
+
+            const res = await fetch(`${API.order}/orders`, {
+                method: 'POST',
+                headers: authHeaders(),
+                body: JSON.stringify({
+                    customerName: document.getElementById('custName').value.trim(),
+                    customerEmail: document.getElementById('custEmail').value.trim(),
+                    items: cart.map(c => ({ productId: c.productId, quantity: c.quantity }))
+                })
             });
             const data = await res.json();
-            const msgEl = document.getElementById("orderMsg");
-            if (res.ok) {
-                msgEl.innerText = "Tạo đơn thành công! Mã đơn: #" + data.id;
-                msgEl.className = "status-ok";
-                loadOrders();
-            } else {
-                msgEl.innerText = "Lỗi: " + (data.message || "Không thể tạo đơn");
-                msgEl.className = "status-err";
-            }
+            if (!res.ok) return notify(data.message || 'Đặt hàng thất bại');
+
+            cart = [];
+            renderCart();
+            notify(`Đã tạo đơn hàng #${data.id} và trừ tồn kho!`);
+            await Promise.all([loadProducts(), loadOrders()]);
         }
 
         async function loadOrders() {
-            const res = await fetch("http://localhost:5002/orders", {
-                headers: { "Authorization": "Bearer " + jwtToken }
-            });
-            if (!res.ok) return;
-            const list = await res.json();
-            document.getElementById("orderTable").innerHTML = list.map(o => `
-                    <tr>
-                        <td>#${o.id}</td>
-                        <td>${o.customerName}<br><small>${o.customerEmail}</small></td>
-                        <td>${o.orderItems.map(i => `${i.productName} (x${i.quantity})`).join(", ")}</td>
-                        <td>${o.totalAmount.toLocaleString()}đ</td>
-                        <td><b>${o.status}</b></td>
-                        <td>
-                            <button onclick="updateStatus(${o.id}, 'completed')">Hoàn thành</button>
-                            <button class="del" onclick="deleteOrder(${o.id})">Xóa</button>
-                        </td>
-                    </tr>
-                `).join("");
+            if (!token) return;
+            try {
+                const res = await fetch(`${API.order}/orders`, { headers: authHeaders() });
+                if (!res.ok) return;
+                const orders = await res.json();
+                document.getElementById('orderTable').innerHTML = orders.map(o => {
+                    const itemsHtml = (o.orderItems || []).map(i => `${i.productName} (x${i.quantity})`).join('<br>');
+                    const prodIds = JSON.stringify((o.orderItems || []).map(i => i.productId));
+                    const done = o.status === 'completed';
+                    return `
+                <tr>
+                  <td>#${o.id}</td>
+                  <td><b>${o.customerName}</b><br><small>${o.customerEmail}</small></td>
+                  <td>${itemsHtml}</td>
+                  <td class="right">${fmt(o.totalAmount)} đ</td>
+                  <td><span class="badge ${done ? 'badge-ok' : 'badge-pending'}">${o.status}</span></td>
+                  <td>
+                    ${!done
+                            ? `<button class="btn-warning" onclick="completeOrder(${o.id})">1. Thanh toán & Giao hàng</button>`
+                            : `<button class="btn-success" onclick='generateReports(${o.id}, ${prodIds})'>2. Tạo báo cáo</button>`
+                        }
+                  </td>
+                </tr>`;
+                }).join('');
+            } catch {
+                notify('Không kết nối được OrderService (:5002)');
+            }
         }
 
-        async function updateStatus(id, status) {
-            await fetch(`http://localhost:5002/orders/${id}`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json", "Authorization": "Bearer " + jwtToken },
-                body: JSON.stringify({ status })
+        async function completeOrder(orderId) {
+            const res = await fetch(`${API.order}/orders/${orderId}`, {
+                method: 'PUT',
+                headers: authHeaders(),
+                body: JSON.stringify({ status: 'completed' })
             });
-            loadOrders();
+            if (!res.ok) return notify('Cập nhật trạng thái thất bại');
+            notify(`Đơn hàng #${orderId} → completed!`);
+            await loadOrders();
         }
 
-        async function deleteOrder(id) {
-            await fetch(`http://localhost:5002/orders/${id}`, {
-                method: "DELETE",
-                headers: { "Authorization": "Bearer " + jwtToken }
-            });
-            loadOrders();
-        }
+        async function generateReports(orderId, productIds) {
+            const costRate = parseFloat(document.getElementById('costRate').value) || 0.7;
 
-        async function createOrderReport() {
-            const orderId = parseInt(document.getElementById("repOrderId").value);
-            const res = await fetch("http://localhost:5003/reports/orders", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "Authorization": "Bearer " + jwtToken },
-                body: JSON.stringify({ orderId })
+            const ordRepRes = await fetch(`${API.report}/reports/orders`, {
+                method: 'POST',
+                headers: authHeaders(),
+                body: JSON.stringify({ orderId, costRate })
             });
-            if (res.ok) loadReports();
-            else alert((await res.json()).message);
-        }
+            if (!ordRepRes.ok) return notify('Tạo báo cáo đơn hàng thất bại');
+            const ordRep = await ordRepRes.json();
 
-        async function createProductReport() {
-            const productId = parseInt(document.getElementById("repProdId").value);
-            const res = await fetch("http://localhost:5003/reports/products", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "Authorization": "Bearer " + jwtToken },
-                body: JSON.stringify({ productId })
-            });
-            if (res.ok) loadReports();
-            else alert((await res.json()).message);
+            const uniqueIds = [...new Set(productIds)];
+            for (const productId of uniqueIds) {
+                await fetch(`${API.report}/reports/products`, {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({ orderReportId: ordRep.id, productId, costRate })
+                });
+            }
+
+            notify(`Đã tạo báo cáo đơn #${orderId} và ${uniqueIds.length} sản phẩm!`);
+            await loadReports();
         }
 
         async function loadReports() {
-            const [resO, resP] = await Promise.all([
-                fetch("http://localhost:5003/reports/orders", { headers: { "Authorization": "Bearer " + jwtToken } }),
-                fetch("http://localhost:5003/reports/products", { headers: { "Authorization": "Bearer " + jwtToken } })
-            ]);
-            if (resO.ok) {
-                const listO = await resO.json();
-                document.getElementById("orderReportTable").innerHTML = listO.map(r => `
-                        <tr>
-                            <td>#${r.id}</td><td>Đơn #${r.orderId}</td>
-                            <td>${r.totalRevenue.toLocaleString()}đ</td><td>${r.totalCost.toLocaleString()}đ</td>
-                            <td><b>${r.totalProfit.toLocaleString()}đ</b></td>
-                            <td><button class="del" onclick="deleteReport('orders', ${r.id})">Xóa</button></td>
-                        </tr>
-                    `).join("");
-            }
-            if (resP.ok) {
-                const listP = await resP.json();
-                document.getElementById("productReportTable").innerHTML = listP.map(r => `
-                        <tr>
-                            <td>#${r.id}</td><td>SP #${r.productId}</td><td>${r.totalSold}</td>
-                            <td>${r.revenue.toLocaleString()}đ</td><td>${r.cost.toLocaleString()}đ</td>
-                            <td><b>${r.profit.toLocaleString()}đ</b></td>
-                            <td><button class="del" onclick="deleteReport('products', ${r.id})">Xóa</button></td>
-                        </tr>
-                    `).join("");
+            if (!token) return;
+            try {
+                const [ordRes, prodRes] = await Promise.all([
+                    fetch(`${API.report}/reports/orders`, { headers: authHeaders() }),
+                    fetch(`${API.report}/reports/products`, { headers: authHeaders() })
+                ]);
+                if (!ordRes.ok || !prodRes.ok) return;
+
+                const ordReps = await ordRes.json();
+                const prodReps = await prodRes.json();
+
+                let sumRev = 0, sumCost = 0, sumProfit = 0;
+                document.getElementById('orderReportTable').innerHTML = ordReps.map(r => {
+                    sumRev += r.totalRevenue; sumCost += r.totalCost; sumProfit += r.totalProfit;
+                    return `
+                <tr>
+                  <td>${r.id}</td>
+                  <td>#${r.orderId}</td>
+                  <td class="right">${fmt(r.totalRevenue)}</td>
+                  <td class="right"><b>${fmt(r.totalProfit)}</b></td>
+                  <td><button class="btn-outline" onclick="viewReportDetail('orders', ${r.id})">Xem</button></td>
+                </tr>`;
+                }).join('');
+
+                document.getElementById('sumRevenue').innerText = fmt(sumRev) + ' đ';
+                document.getElementById('sumCost').innerText = fmt(sumCost) + ' đ';
+                document.getElementById('sumProfit').innerText = fmt(sumProfit) + ' đ';
+
+                document.getElementById('productReportTable').innerHTML = prodReps.map(r => `
+              <tr>
+                <td>${r.id}</td>
+                <td>#${r.productId}</td>
+                <td class="right">${r.totalSold}</td>
+                <td class="right"><b>${fmt(r.profit)}</b></td>
+                <td><button class="btn-outline" onclick="viewReportDetail('products', ${r.id})">Xem</button></td>
+              </tr>`).join('');
+            } catch {
+                notify('Không kết nối được ReportService (:5003)');
             }
         }
 
-        async function deleteReport(type, id) {
-            await fetch(`http://localhost:5003/reports/${type}/${id}`, {
-                method: "DELETE",
-                headers: { "Authorization": "Bearer " + jwtToken }
-            });
-            loadReports();
+        // Gọi trực tiếp GET /reports/orders/{id} hoặc GET /reports/products/{id}
+        async function viewReportDetail(type, id) {
+            const url = `${API.report}/reports/${type}/${id}`;
+            const res = await fetch(url, { headers: authHeaders() });
+            if (!res.ok) return notify('Không lấy được chi tiết báo cáo');
+            const data = await res.json();
+            document.getElementById('detailTitle').innerText = `GET ${url}`;
+            document.getElementById('detailContent').innerText = JSON.stringify(data, null, 2);
+            document.getElementById('detailBox').style.display = 'block';
         }
+
+        updateAuthUI();
+        loadProducts();
+        if (token) { loadOrders(); loadReports(); }
     </script>
 </body>
 </html>
