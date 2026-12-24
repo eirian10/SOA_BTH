@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using OrderService.Data;
 using OrderService.Models;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace OrderService.Controllers
@@ -58,14 +59,21 @@ namespace OrderService.Controllers
         public async Task<IActionResult> Create([FromBody] CreateOrderDto dto)
         {
             if (!await IsAuthenticated()) return Unauthorized(new { message = "Chưa đăng nhập hoặc token sai" });
+            if (dto.Items == null || !dto.Items.Any())
+                return BadRequest(new { message = "Đơn hàng phải có ít nhất 1 sản phẩm" });
 
             var client = _httpClientFactory.CreateClient();
             var productServiceUrl = _config["ServiceUrls:ProductService"];
             decimal totalOrderAmount = 0;
             var validItems = new List<OrderItem>();
+            var stockUpdates = new List<(int ProductId, string Name, string? Description, decimal Price, int OldQuantity, int NewQuantity)>();
 
+            // 1. Kiểm tra tồn kho từ ProductService
             foreach (var item in dto.Items)
             {
+                if (item.Quantity <= 0)
+                    return BadRequest(new { message = $"Số lượng sản phẩm ID {item.ProductId} phải lớn hơn 0" });
+
                 var res = await client.GetAsync($"{productServiceUrl}/products/{item.ProductId}");
                 if (!res.IsSuccessStatusCode)
                     return BadRequest(new { message = $"Sản phẩm ID {item.ProductId} không tồn tại" });
@@ -75,6 +83,9 @@ namespace OrderService.Controllers
                 var root = doc.RootElement;
 
                 string pName = root.GetProperty("name").GetString() ?? "";
+                string? pDesc = root.TryGetProperty("description", out var descProp) && descProp.ValueKind != JsonValueKind.Null
+                    ? descProp.GetString()
+                    : null;
                 decimal pPrice = root.GetProperty("price").GetDecimal();
                 int stock = root.GetProperty("quantity").GetInt32();
 
@@ -92,8 +103,11 @@ namespace OrderService.Controllers
                     UnitPrice = pPrice,
                     TotalPrice = itemTotal
                 });
+
+                stockUpdates.Add((item.ProductId, pName, pDesc, pPrice, stock, stock - item.Quantity));
             }
 
+            // 2. Lưu đơn hàng & chi tiết đơn hàng
             var order = new Order
             {
                 CustomerName = dto.CustomerName,
@@ -105,6 +119,46 @@ namespace OrderService.Controllers
 
             _context.Orders.Add(order);
             await _context.SaveChangesAsync();
+
+            // 3. Gọi PUT ProductService trừ tồn kho (có rollback nếu lỗi)
+            var updatedProducts = new List<(int ProductId, string Name, string? Description, decimal Price, int OldQuantity)>();
+            foreach (var u in stockUpdates)
+            {
+                var putRes = await client.PutAsJsonAsync($"{productServiceUrl}/products/{u.ProductId}", new
+                {
+                    id = u.ProductId,
+                    name = u.Name,
+                    description = u.Description,
+                    price = u.Price,
+                    quantity = u.NewQuantity
+                });
+
+                if (!putRes.IsSuccessStatusCode)
+                {
+                    // Hoàn lại kho cho các sản phẩm đã trừ trước đó
+                    foreach (var rev in updatedProducts)
+                    {
+                        await client.PutAsJsonAsync($"{productServiceUrl}/products/{rev.ProductId}", new
+                        {
+                            id = rev.ProductId,
+                            name = rev.Name,
+                            description = rev.Description,
+                            price = rev.Price,
+                            quantity = rev.OldQuantity
+                        });
+                    }
+
+                    // Xóa đơn hàng vừa tạo
+                    _context.OrderItems.RemoveRange(order.OrderItems);
+                    _context.Orders.Remove(order);
+                    await _context.SaveChangesAsync();
+
+                    return StatusCode(500, new { message = $"Lỗi cập nhật tồn kho cho sản phẩm '{u.Name}', đã hủy đơn hàng" });
+                }
+
+                updatedProducts.Add((u.ProductId, u.Name, u.Description, u.Price, u.OldQuantity));
+            }
+
             return Ok(order);
         }
 
